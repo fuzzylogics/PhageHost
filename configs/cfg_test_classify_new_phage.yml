@@ -1,0 +1,74 @@
+
+task_name: 'phage_tail_fiber_classify'
+checkpoint_path: null
+
+data:
+  data_path: ''
+  spliting:
+    split_method: index
+    train_all_data: false
+    test_all_data: true
+  loading:
+    tr_batch_size: 16
+    val_batch_size: 16
+    tst_batch_size: 16
+    num_workers: 1
+    persistent_workers: true
+    pin_memory: false
+    balanced_protein_size_batch_sampler: true
+    seed: 42
+  processing:
+    protein_column_name: sequence
+    protein_alphabet_name: ESM-1b
+    # label_column_name: is_tail
+    # group_column_name: is_real_phage
+    # custom_groups:
+    #   - 
+    #     name: confident
+    #     column_names: 
+    #       - contig_is_confident
+    #     values: 
+    #       - true
+    #     weight: 2
+    # data_sampling_args:
+    #   seed: 0
+    #   balanced: 
+    #     column_name: is_tail
+    #     stratify_column_name: is_real_phage
+    #     n_min_per_stratum: 20
+    #     max_ratio: 1
+
+protein_classifier:
+  model: &model
+    esm:
+      esm_model_name: 'esm2_t33_650M_UR50D'
+      esm_model_path: './model_checkpoints/esm2_t33_650M_UR50D.pt'
+      esm_representation_layer_idx: 33
+    num_classes: 2
+    max_encoder_length: 1200
+    use_additional_encoder: false
+    lora_esm: true
+    lora_rank: 16
+    lora_alpha: 16
+    lora_dropout: 0.2
+    lora_query: true
+    lora_key: true
+    lora_value: true
+    lora_projection: true
+    lora_mlp: true
+    check_skip: []
+    classify_token: cls
+    use_mlm: true
+    use_esm_mlm_head: true
+
+  training:
+    null
+
+  inference:
+    use_mlm: false
+
+  logging:
+    save_prediction: true
+    prediction_save_every_n_batches: 100
+    save_attention: false
+    output_save_every_n_batches: 100

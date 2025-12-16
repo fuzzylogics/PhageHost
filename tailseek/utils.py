@@ -157,49 +157,14 @@ class BatchConverter(object):
 
         return ids, strs, tokens
     
-
-def apply_fn_recursively(ts, fn):
-    if type(ts)==torch.Tensor:
-        return fn(ts)
-    elif type(ts)==dict:
-        return {k:apply_fn_recursively(v, fn) for k,v in ts.items()}
-    elif type(ts)==list:
-        return [apply_fn_recursively(ele, fn) for ele in ts]
-    elif type(ts)==tuple:
-        return tuple([apply_fn_recursively(ele, fn) for ele in ts])
-    else:
-        return ts
     
 
-def merge_list_recursively(l, coll_fn=lambda x:x, wrap_types=('dict', 'list', 'tuple')):
-    if 'dict' in wrap_types and all([type(ele)==dict for ele in l]):
-        return {k:merge_list_recursively([d[k] for d in l], coll_fn, wrap_types) for k in l[0].keys()}
-    elif 'list' in wrap_types and all([type(ele)==list for ele in l]):
-        return [merge_list_recursively([ele[i] for ele in l], coll_fn, wrap_types) for i in range(len(l[0]))]
-    elif 'tuple' in wrap_types and all([type(ele)==tuple for ele in l]):
-        return tuple([merge_list_recursively([ele[i] for ele in l], coll_fn, wrap_types) for i in range(len(l[0]))])
-    else:
-        return coll_fn(l)
-
-def result_batch_coll_fn(l):
-    if type(l[0]) == torch.Tensor:
-        # return torch.stack(l, dim=-1)
-        return torch.cat([ele.ravel() for ele in l]) # batches are not necessarily the same size
-    elif type(l[0]) == list:
-        # return torch.tensor(l).T
-        return torch.cat([torch.tensor(l[i]).ravel() for i in range(len(l))])
-    elif type(l[0]) == int:
-        return torch.tensor(l, dtype=torch.long)
-    elif type(l[0]) == float:
-        return torch.tensor(l, dtype=torch.float)
-    else:
-        return l
     
-# merge_batch = lambda l: merge_list_recursively(l, result_batch_coll_fn, wrap_types=('dict', 'tuple'))
-merge_batch = partial(merge_list_recursively, coll_fn=result_batch_coll_fn, wrap_types=('dict', 'tuple'))
+# # merge_batch = lambda l: merge_list_recursively(l, result_batch_coll_fn, wrap_types=('dict', 'tuple'))
+# merge_batch = partial(merge_list_recursively, coll_fn=result_batch_coll_fn, wrap_types=('dict', 'tuple'))
 
-if __name__ == "__main__":
-    # test merge_list_recursively
-    l = [{'a': [1, 2], 'b': torch.tensor([3, 4]), 'c': {'d': [5, 6]}}, {'a': [7, 8], 'b': torch.tensor([9, 10]), 'c': {'d': [11, 12]}}]
+# if __name__ == "__main__":
+#     # test merge_list_recursively
+#     l = [{'a': [1, 2], 'b': torch.tensor([3, 4]), 'c': {'d': [5, 6]}}, {'a': [7, 8], 'b': torch.tensor([9, 10]), 'c': {'d': [11, 12]}}]
 
-    print(merge_batch(l))
+#     print(merge_batch(l))

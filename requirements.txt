@@ -4,7 +4,8 @@ pandas>=1.5.0
 scipy>=1.9.0
 
 # Deep learning framework
-torch>=1.13.0
+torch>=2.4.1
+pytorch-lightning>=2.4.0
 
 # Protein language models
 fair-esm>=2.0.0
@@ -23,8 +24,8 @@ ml-collections>=0.1.1
 PyYAML>=6.0
 
 # Data handling
-openpyxl>=3.0.9
-xlrd>=2.0.1
+# openpyxl>=3.0.9
+# xlrd>=2.0.1
 
 # Optional: for enhanced clustering performance
 # fastcluster>=1.2.6
